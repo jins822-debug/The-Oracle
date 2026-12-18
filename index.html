@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Oracle — fortune shop</title>
+  <link rel="stylesheet" href="style.css?v=18">
+</head>
+<body class="loading">
+  <!-- the night behind everything. The sun, the moon and the stars are YOUR pictures: art/sun.png, art/moon.png, art/star.png
+       (without those files there is no sun or moon, and the stars are small plain marks) -->
+  <div id="sky" aria-hidden="true">
+    <div class="sun" data-art="sun"></div><div class="moon" data-art="moon"></div>
+    <div class="st a" data-art="star">✦</div><div class="st b" data-art="star">✦</div><div class="st c" data-art="star">✦</div><div class="st d" data-art="star">✦</div><div class="st e" data-art="star">✦</div><div class="st f" data-art="star">✦</div><div class="st g" data-art="star">✦</div><div class="st h" data-art="star">✦</div>
+  </div>
+
+  <header>
+    <span class="orn">✦</span><h1>The Oracle</h1><span class="orn">✦</span>
+    <button id="exit" class="exit">✕ &nbsp;Desktop</button>
+  </header>
+
+  <!-- 1. THE SHOP FRONT: the house on the left, today's menu (a slip of receipt paper) on the right -->
+  <section id="cover" class="screen">
+    <div class="house">
+      <div class="crestball"><img src="logo.svg" alt=""></div>
+      <p class="shopname">The Oracle</p>
+      <p class="welcome">Welcome in. I have been expecting someone shaped exactly like you.</p>
+      <button id="enter" class="bell" disabled aria-label="Ring the bell">
+        <svg viewBox="0 0 160 96" aria-hidden="true">
+            <defs><linearGradient id="brass" x1="0" x2="1"><stop offset="0" stop-color="#7d6639"/><stop offset=".35" stop-color="#f3dc9b"/><stop offset=".6" stop-color="#c8a45a"/><stop offset="1" stop-color="#6a5430"/></linearGradient></defs>
+            <g class="rings"><path d="M22 40 Q12 52 22 64"/><path d="M10 34 Q-4 52 10 70"/><path d="M138 40 Q148 52 138 64"/><path d="M150 34 Q164 52 150 70"/></g>
+            <g class="dome"><rect x="75" y="6" width="10" height="12" rx="3" fill="url(#brass)"/><circle cx="80" cy="6" r="6" fill="url(#brass)"/>
+              <path d="M34 70 Q34 18 80 18 Q126 18 126 70 Z" fill="url(#brass)" stroke="#5c4012" stroke-width="1"/>
+              <path d="M48 62 Q50 30 76 26" fill="none" stroke="#fffbe6" stroke-width="4" stroke-linecap="round" opacity=".7"/></g>
+            <rect x="24" y="68" width="112" height="12" rx="6" fill="url(#brass)" stroke="#5c4012" stroke-width="1"/><rect x="14" y="80" width="132" height="8" rx="4" fill="#2a1408"/>
+          </svg>
+        <span id="bellText">Waking…</span>
+      </button>
+      <p id="coverNote" class="mono small dim">The shop is opening.</p>
+    </div>
+
+    <div class="menu-col">
+      <div class="sign"><b>OPEN</b><span>now reading</span></div>
+      <div class="paper slip">
+      <p class="mono small center">THE ORACLE · FORTUNE SHOP</p>
+      <p class="head">TODAY'S MENU</p>
+      <hr class="dash">
+      <div class="row strong"><span>01 PALM READING</span><i></i><b>1 HAND</b></div>
+      <p class="sub">three lines, a few small dares</p>
+      <div class="row strong"><span>02 FACE READING</span><i></i><b>1 FACE</b></div>
+      <p class="sub">three courts, eyes withheld</p>
+      <hr class="dash">
+      <div class="row"><span>PRINTED RECEIPT</span><i></i><b>INCLUDED</b></div>
+      <div class="row"><span>YOU PAY WITH</span><i></i><b>1 WISH</b></div>
+      <hr class="dash">
+      <p class="mono small center">NO APPOINTMENT · NO REFUNDS</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. THE COUNTER: the mirror on the left, the Oracle's voice and the ticket on the right -->
+  <main id="shop">
+    <section class="mirror-wrap">
+      <div class="mirror">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.5"/><circle id="progress" cx="50" cy="50" r="48.5"/></svg>
+      </div>
+      <!-- while the reading is being written: the crystal ball, and the wizard's back fading into the dark -->
+      <div id="orb" class="orb" hidden>
+        <div class="scene">
+          <!-- Every moving part here is its own layer that only slides, turns or fades: the Pi's graphics chip does that
+               by itself, so the processor stays free for the model that is writing the reading. -->
+          <svg class="wiz" viewBox="0 0 440 340" aria-hidden="true">
+            <defs><linearGradient id="wizG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2b6ff" stop-opacity=".85"/><stop offset=".4" stop-color="#9a8ee6" stop-opacity=".5"/><stop offset=".8" stop-color="#8f83d8" stop-opacity=".12"/><stop offset="1" stop-color="#8f83d8" stop-opacity="0"/></linearGradient></defs>
+            <g fill="url(#wizG)" stroke="url(#wizG)" stroke-width="1.5"><path d="M236 2 C222 30 196 74 172 100 L104 112 C140 132 300 132 336 112 L268 100 C250 72 240 34 236 2 Z"/><path d="M160 126 C96 150 44 236 22 340 L418 340 C396 236 344 150 280 126 C254 142 186 142 160 126 Z"/></g>
+          </svg>
+          <div class="dustcol"><div class="dustbits"></div></div>
+          <div class="glow"></div>
+          <div class="halo"><i></i><i></i><i></i></div>
+          <div class="ball" data-art="ball">
+            <div class="mist a"></div><div class="mist b"></div><div class="flash"></div>
+            <i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i><i class="mote"></i>
+            <b class="spark">✦</b><b class="spark">✦</b><b class="spark">✦</b>
+            <div class="shine"></div>
+          </div>
+          <svg class="stand" viewBox="0 0 160 46" aria-hidden="true"><path d="M26 10 Q80 -6 134 10 L144 22 Q80 10 16 22 Z" fill="#141028"/><path d="M12 22 Q80 8 148 22 L154 40 Q80 52 6 40 Z" fill="#0b0820"/><path d="M20 14 Q80 0 140 14 M10 28 Q80 14 150 28" fill="none" stroke="#dcb96c" stroke-width="2" opacity=".85"/></svg>
+        </div>
+        <p id="chant" class="chant">&nbsp;</p>
+        <div id="result" class="result">
+          <figure id="palmFig"><canvas id="palmOut" width="248" height="248"></canvas><figcaption>Hand, as read</figcaption></figure>
+          <figure id="faceFig"><canvas id="faceOut" width="248" height="248"></canvas><figcaption>Face, withheld</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="side">
+      <!-- the product on offer: title, what it is, do it or skip it -->
+      <div id="label" class="paper label" hidden>
+        <p id="labelNo" class="mono small">ITEM 01 OF 02</p>
+        <p id="labelName" class="product">Palm Reading</p>
+        <p id="labelLine" class="welcome">&nbsp;</p>
+        <hr class="dash">
+        <ul id="labelList" class="mono"></ul>
+        <div class="row strong"><span>PRICE</span><i></i><b id="labelPrice">1 HAND</b></div>
+      </div>
+
+      <p id="step" class="step">&nbsp;</p>
+      <p id="order" class="order">&nbsp;</p>
+      <p id="note" class="note">&nbsp;</p>
+
+      <!-- the ticket: what has been read so far. While the Oracle writes, it keeps typing; swipe it to read back. -->
+      <div id="ticket" class="paper ticket" hidden><div id="scroll" class="scroll"><div id="readout" class="readout"></div></div></div>
+      <p id="swipe" class="mono small dim swipe" hidden>↕ swipe the paper to read back</p>
+
+      <div class="buttons">
+        <button id="yes" class="big" hidden>Yes</button>
+        <button id="skip" hidden>Skip</button>
+        <button id="print" class="big" hidden>Print my receipt</button>
+        <button id="again" hidden>Start over</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3. THE DOOR: after the receipt is printed -->
+  <section id="bye" class="screen">
+    <div class="paper slip farewell">
+      <p class="mono small center">THE ORACLE · FORTUNE SHOP</p>
+      <p class="thanks">Thank you for being read</p>
+      <p class="mono small center" id="byeNo">READING NO. 0000</p>
+      <hr class="dash">
+      <div class="row"><span>1 &nbsp;TEAR AT THE CUT</span><i></i><b>THE TOP IS YOURS</b></div>
+      <div class="row"><span>2 &nbsp;WRITE ONE WISH</span><i></i><b>ON THE BOTTOM PART</b></div>
+      <div class="row"><span>3 &nbsp;LEAVE IT WITH ME</span><i></i><b>THAT IS HOW YOU PAY</b></div>
+      <hr class="dash">
+      <p class="welcome center" id="byeLine">Come again. Next time I will already know you.</p>
+    </div>
+    <div class="doorway">
+      <p class="whisper">Mind the step.<br>Mind the future.</p>
+      <button id="next" class="big">Next customer</button>
+      <p id="byeNote" class="mono small dim">&nbsp;</p>
+    </div>
+  </section>
+
+  <footer><span id="status">Loading…</span><span id="fps"></span></footer>
+
+  <script src="lib/hands/hands.js"></script>
+  <script src="lib/face_mesh/face_mesh.js"></script>
+  <script src="receipt.js?v=18"></script>
+  <script src="app.js?v=18"></script>
+</body>
+</html>

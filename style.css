@@ -1,0 +1,241 @@
+@font-face { font-family: "Cinzel"; font-weight: 400; src: url("fonts/cinzel-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cinzel"; font-weight: 600; src: url("fonts/cinzel-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant"; font-weight: 500; font-style: italic; src: url("fonts/cormorant-garamond-latin-500-italic.woff2") format("woff2"); }
+@font-face { font-family: "Cormorant"; font-weight: 600; src: url("fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Jost"; font-weight: 400; src: url("fonts/jost-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Jost"; font-weight: 500; src: url("fonts/jost-latin-500-normal.woff2") format("woff2"); }
+
+/* Plain and quiet: a deep indigo night, a little gold, and everything the Oracle "prints" on screen is receipt paper. */
+:root {
+  --indigo: #140f2d; --deep: #0b0820; --glow: #2a1f52;
+  --gold: #c8a45a; --gold-dim: #7d6639; --parchment: #efe4cc;
+  --accent: var(--gold); --accent-dim: var(--gold-dim);
+  --paper: #f4eedd; --ink: #17131f;
+  --display: "Cinzel", Georgia, serif; --serif: "Cormorant", Georgia, serif; --sans: "Jost", Arial, sans-serif;
+  --mono: "DejaVu Sans Mono", Menlo, Consolas, monospace;
+}
+/* each product has its own light: the palm is warm (candle), the face is cold (moon) */
+body.s-palm { --accent: #e0a24e; --accent-dim: #8a5f2a; --glow: #3d2a3a; --indigo: #1a1228; }
+body.s-face { --accent: #a9c1e8; --accent-dim: #566b90; --glow: #1b3358; --indigo: #0e1630; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: radial-gradient(ellipse 80% 60% at 50% 110%, var(--glow) 0%, var(--indigo) 45%, var(--deep) 100%);
+  color: var(--parchment); font-family: var(--serif);
+  display: flex; flex-direction: column; overflow: hidden;
+  -webkit-user-select: none; user-select: none; touch-action: manipulation;
+}
+header { position: relative; z-index: 2; display: flex; justify-content: center; align-items: center; gap: 14px; padding: 10px 0 2px; }
+h1 { font-family: var(--display); font-weight: 400; font-size: 22px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); }
+.orn { color: var(--accent); font-size: 11px; }
+[hidden] { display: none !important; }
+.mono { font-family: var(--mono); }
+.small { font-size: 12.5px; letter-spacing: 0.08em; }
+.dim { color: rgba(239,228,204,0.5); }
+.center { text-align: center; }
+
+/* ---------- the night: your own sun, moon and stars (art/sun.png, art/moon.png, art/star.png) ---------- */
+#sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+#sky > * { position: absolute; }
+#sky .st { color: var(--gold); font-size: 12px; opacity: 0.45; animation: twinkle 4.4s ease-in-out infinite; }
+#sky .st.art { color: transparent; }
+#sky .art { background: center / contain no-repeat; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
+#sky .a { left: 3%; top: 30%; } #sky .b { left: 52%; top: 9%; animation-delay: 1.3s; } #sky .c { right: 3%; top: 34%; animation-delay: .7s; }
+#sky .d { left: 2%; bottom: 12%; animation-delay: 2.2s; } #sky .e { right: 4%; bottom: 30%; animation-delay: 1.8s; } #sky .f { left: 44%; bottom: 4%; animation-delay: .4s; }
+#sky .g { left: 52%; top: 72%; animation-delay: 2.8s; } #sky .h { right: 26%; top: 6%; animation-delay: 3.3s; }
+#sky .st.art.a { width: 54px; height: 54px; } #sky .st.art.b { width: 24px; height: 24px; } #sky .st.art.c { width: 38px; height: 38px; } #sky .st.art.d { width: 34px; height: 34px; }
+#sky .st.art.e { width: 46px; height: 46px; } #sky .st.art.f { width: 20px; height: 20px; } #sky .st.art.g { width: 18px; height: 18px; } #sky .st.art.h { width: 22px; height: 22px; }
+#sky .sun, #sky .moon { width: 300px; height: 300px; opacity: 0; transition: opacity 0.8s; }
+#sky .sun { left: -110px; top: -120px; } #sky .moon { right: -110px; bottom: -130px; }
+#sky .sun.art, #sky .moon.art { opacity: 0.95; }
+body.done #sky .sun, body.done #sky .moon, body.s-face #sky .sun, body.s-palm #sky .moon { opacity: 0 !important; }
+
+/* ---------- which part of the shop is on screen ---------- */
+.screen, main { flex: 1; min-height: 0; position: relative; z-index: 1; }
+.screen { display: none; }
+body.cover #cover, body.loading #cover, body.bye #bye { display: grid; }
+body.cover main, body.loading main, body.bye main { position: absolute; left: -200vw; visibility: hidden; }   /* the camera keeps running, out of sight */
+body.cover header h1, body.cover header .orn, body.loading header h1, body.loading header .orn { visibility: hidden; }
+
+/* ---------- receipt paper ---------- */
+.paper { position: relative; background: var(--paper); color: var(--ink); font-family: var(--mono); padding: 18px 22px; box-shadow: 0 18px 50px rgba(0,0,0,0.55); }
+.paper::before, .paper::after {      /* torn, zig-zag edges, like paper off a roll */
+  content: ""; position: absolute; left: 0; right: 0; height: 7px;
+  background: linear-gradient(-45deg, transparent 5px, var(--paper) 0) 0 0 / 10px 7px repeat-x, linear-gradient(45deg, transparent 5px, var(--paper) 0) 0 0 / 10px 7px repeat-x;
+}
+.paper::before { top: -6px; transform: scaleY(-1); }
+.paper::after { bottom: -6px; }
+.dash { border: 0; border-top: 2px dashed var(--ink); margin: 12px 0; opacity: 0.7; }
+.row { display: flex; align-items: baseline; gap: 6px; font-size: 15px; line-height: 1.75; }
+.row i { flex: 1; border-bottom: 2px dotted rgba(23,19,31,0.5); transform: translateY(-3px); }
+.row b { font-weight: 700; white-space: nowrap; }
+.row span { white-space: nowrap; }
+.row.strong { font-size: 16.5px; font-weight: 700; }
+.sub { font-size: 13px; margin: 0 0 10px 30px; opacity: 0.75; }
+.head { font-weight: 700; font-size: 18px; letter-spacing: 0.3em; text-align: center; margin-top: 8px; }
+.welcome { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 25px; line-height: 1.2; }
+
+/* ---------- 1: the shop front — the house on the left, the menu slip on the right ---------- */
+.screen { grid-template-columns: 1fr minmax(0, 41%); gap: 40px; padding: 0 56px 6px 44px; align-items: center; }
+.house { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
+.menu-col { display: flex; flex-direction: column; align-items: center; gap: 26px; }
+.menu-col .slip { width: 100%; }
+/* the lamp in the window: warm yellow, flickering now and then, so it is clear the shop is open */
+.sign {
+  display: flex; align-items: baseline; gap: 12px; padding: 3px 26px 5px; border: 2px solid #ffd966; border-radius: 12px;
+  box-shadow: 0 0 16px #ffc93a, inset 0 0 12px rgba(255,201,58,0.5); animation: neon 3.2s infinite;
+}
+.sign b { font-family: var(--display); font-weight: 600; font-size: 38px; letter-spacing: 0.3em; margin-right: -0.3em; color: #fff3c0; text-shadow: 0 0 6px #ffd966, 0 0 20px #ffb300; }
+.sign span { font-family: var(--mono); font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #ffe08a; }
+.crestball { width: 184px; height: 184px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #fffdf4, var(--paper) 60%, #d9cdb0); box-shadow: 0 0 0 1px var(--gold-dim), 0 0 44px 2px rgba(200,164,90,0.4); animation: breathe 4.5s ease-in-out infinite; }
+.crestball img { width: 86%; }
+.shopname { font-family: var(--display); font-weight: 400; font-size: 46px; letter-spacing: 0.3em; margin-right: -0.3em; text-transform: uppercase; line-height: 1.15; color: var(--gold); }
+.house .welcome { max-width: 470px; margin-top: -6px; }
+/* the bell on the counter: tap it */
+.bell { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; margin-top: 6px; -webkit-tap-highlight-color: transparent; }
+.bell svg { width: 136px; height: 82px; overflow: visible; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.6)); }
+.bell .dome { transform-origin: 80px 70px; animation: nudge 3.6s ease-in-out infinite; }
+.bell .rings path { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; opacity: 0; }
+.bell span { font-family: var(--display); font-size: 12px; letter-spacing: 0.34em; margin-right: -0.34em; text-transform: uppercase; color: var(--gold); margin-top: 12px; }
+.bell:disabled { opacity: 0.45; } .bell:disabled .dome { animation: none; }
+.bell.ding .dome { animation: ding 0.5s ease-in-out; }
+.bell.ding .rings path { animation: ringout 0.5s ease-out; }
+#coverNote { min-height: 1em; margin-top: -8px; }
+.slip { padding: 24px 26px 22px; animation: rise 0.8s cubic-bezier(.2,.8,.2,1) both; }
+
+/* ---------- 3: the door on the way out ---------- */
+#bye { grid-template-columns: minmax(0, 56%) 1fr; }
+.thanks { font-family: var(--display); font-weight: 600; font-size: 28px; letter-spacing: 0.1em; text-transform: uppercase; text-align: center; margin: 12px 0 8px; }
+.farewell .welcome { margin-top: 2px; }
+.doorway { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+.whisper { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 42px; line-height: 1.12; color: var(--parchment); }
+
+/* ---------- 2: the counter ---------- */
+main { display: grid; grid-template-columns: minmax(0, 43%) 1fr; gap: 36px; padding: 4px 32px; align-items: stretch; }
+.mirror-wrap { display: flex; justify-content: center; align-items: center; min-height: 0; height: 100%; }
+.mirror {
+  position: relative; height: min(96%, 41vw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #000;
+  box-shadow: 0 0 0 1px var(--accent-dim), 0 0 0 9px var(--deep), 0 0 0 10px var(--accent-dim), 0 30px 80px rgba(0,0,0,0.6), 0 0 70px -10px var(--accent-dim);
+}
+body.s-face .mirror { border-radius: 46% 46% 50% 50% / 40% 40% 60% 60%; aspect-ratio: 0.86; }   /* the face gets a hand mirror, the palm a round one */
+#video, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+#video { filter: saturate(0.5) contrast(1.05) sepia(0.25); }
+body.s-face #video { filter: saturate(0.35) contrast(1.08) hue-rotate(170deg) sepia(0.15); }
+body.intro #video { filter: saturate(0.2) brightness(0.55) blur(2px); }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.ring circle { fill: none; stroke: rgba(255,255,255,0.14); stroke-width: 1.6; }
+.ring #progress { stroke: var(--accent); stroke-width: 2.6; stroke-dasharray: 304.7; stroke-dashoffset: 304.7; transition: stroke-dashoffset 0.12s linear; }
+body.s-face .ring { display: none; }
+body.done .mirror { display: none; }
+
+.side { display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; min-height: 0; overflow: hidden; padding: 8px 0; }
+.step { font-family: var(--display); font-size: 13px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--accent); }
+.order { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 46px; line-height: 1.1; color: var(--parchment); min-height: 1.1em; }
+.note { font-family: var(--sans); font-size: 19px; color: rgba(239,228,204,0.75); min-height: 1.4em; }
+body.intro .step, body.intro .order, body.intro .note { display: none; }
+body.done .order { font-size: 34px; } body.done .side { gap: 6px; }
+.order.pop { animation: pop 0.35s ease-out; }
+
+.label { margin: 8px 8px 20px 4px; padding: 22px 26px 20px; animation: feed 0.6s cubic-bezier(.2,.8,.2,1) both; border-left: 6px solid var(--accent-dim); }
+.product { font-family: var(--display); font-weight: 600; font-size: 38px; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.2; margin: 6px 0 8px; }
+.label ul { list-style: none; font-size: 14.5px; line-height: 1.85; margin-bottom: 8px; }
+.label li::before { content: "✦ "; }
+
+/* the ticket: fixed frame, the paper inside scrolls (swipe it) */
+.ticket { margin: 8px 8px 4px 4px; padding: 0; max-height: 44%; display: flex; flex-direction: column; }
+body.done .ticket { max-height: 54%; margin-top: 14px; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 20px; touch-action: pan-y; overscroll-behavior: contain; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.swipe { margin-left: 6px; }
+.readout .row { font-size: 13.5px; line-height: 1.65; }
+.readout .t { font-weight: 700; font-size: 13.5px; letter-spacing: 0.22em; text-align: center; margin: 8px 0 3px; min-height: 1.2em; }
+.readout .t:first-child { margin-top: 0; }
+.readout .ink { background: var(--ink); color: transparent; border-radius: 1px; }
+.readout .glimpse { font-family: var(--serif); font-weight: 600; font-size: 21px; line-height: 1.2; margin: 4px 0 6px; min-height: 1.2em; }
+.readout .muse { font-size: 13px; line-height: 1.6; opacity: 0.8; min-height: 1.6em; }
+.readout .muse::before { content: "> "; }
+.readout .caret::after { content: "▌"; animation: blink 0.7s steps(2) infinite; }
+
+.buttons { display: flex; gap: 16px; margin: 8px 0 0 4px; flex-wrap: wrap; align-items: center; }
+button {
+  appearance: none; background: transparent; color: var(--accent); border: 1px solid var(--accent-dim); border-radius: 999px;
+  font-family: var(--display); font-size: 15px; letter-spacing: 0.18em; text-transform: uppercase; padding: 14px 24px; cursor: pointer;
+}
+button:active { background: rgba(200,164,90,0.15); }
+button.big { background: var(--accent); color: var(--deep); border-color: var(--accent); font-weight: 600; font-size: 16.5px; padding: 16px 30px; }
+button.big:active { filter: brightness(0.85); }
+button:disabled { opacity: 0.45; }
+button.ready { animation: beckon 1.5s ease-in-out infinite; }
+
+/* ---------- the writing: the crystal ball, and the wizard's back fading into the dark ---------- */
+.orb { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.scene { position: relative; width: 400px; height: 300px; flex: none; }
+.scene > * { position: absolute; }
+.wiz { inset: 0; width: 100%; height: 110%; transform-origin: 50% 100%; animation: sway 7s ease-in-out infinite; will-change: transform, opacity; }
+.ball { left: 50%; top: 128px; width: 140px; height: 140px; margin-left: -70px; border-radius: 50%; overflow: hidden; border: 1px solid rgba(220,211,255,0.5);
+  background: radial-gradient(circle at 45% 42%, #fff6cc 0%, #f3cf6a 20%, #9c86e0 41%, #4a3aa0 57%, #241a5c 66%); }
+.ball > * { position: absolute; }
+.ball.art { border: 0; border-radius: 0; overflow: visible; background: center / contain no-repeat; top: 118px; width: 170px; height: 176px; margin-left: -85px; }
+.ball.art + .stand { display: none; }
+.mist { inset: -30%; will-change: transform; animation: turn 6s linear infinite; }
+.mist.a { background: radial-gradient(ellipse 34% 17% at 36% 40%, rgba(255,246,200,0.9), transparent), radial-gradient(ellipse 30% 15% at 66% 64%, rgba(74,58,160,0.85), transparent); }
+.mist.b { background: radial-gradient(ellipse 24% 10% at 60% 38%, rgba(255,224,138,0.75), transparent), radial-gradient(ellipse 22% 9% at 40% 66%, rgba(255,246,200,0.5), transparent); animation: turn 9s linear infinite reverse; }
+.flash { inset: 4%; border-radius: 50%; background: radial-gradient(circle, rgba(255,251,224,0.95), rgba(255,224,138,0.45) 50%, transparent 70%); will-change: transform, opacity; animation: flash 3.1s ease-in-out infinite; }
+.mote { width: 3px; height: 3px; border-radius: 50%; background: #fffbe6; animation: twinkle 1.4s ease-in-out infinite; }
+.mote:nth-of-type(1) { left: 30%; top: 44%; } .mote:nth-of-type(2) { left: 62%; top: 30%; animation-delay: .5s; } .mote:nth-of-type(3) { left: 70%; top: 62%; animation-delay: 1s; animation-duration: 1.9s; }
+.mote:nth-of-type(4) { left: 42%; top: 72%; animation-delay: .3s; } .mote:nth-of-type(5) { left: 54%; top: 52%; animation-duration: 1.1s; } .mote:nth-of-type(6) { left: 24%; top: 60%; animation-delay: .8s; }
+.mote:nth-of-type(7) { left: 78%; top: 44%; animation-delay: 1.2s; } .mote:nth-of-type(8) { left: 38%; top: 24%; animation-duration: 2.1s; }
+.spark { color: #fffbe6; font-weight: 400; font-size: 15px; line-height: 1; animation: sparkle 2.3s ease-in-out infinite; }
+.spark:nth-of-type(1) { left: 28%; top: 32%; } .spark:nth-of-type(2) { left: 62%; top: 58%; font-size: 12px; animation-delay: .8s; } .spark:nth-of-type(3) { left: 48%; top: 18%; font-size: 9px; animation-delay: 1.5s; }
+.shine { left: 14%; top: 12%; width: 34%; height: 30%; border-radius: 50%; border-top: 4px solid rgba(255,251,230,0.55); border-left: 3px solid transparent; transform: rotate(-38deg); }
+.glow { left: 50%; top: 198px; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; background: radial-gradient(circle, rgba(243,207,106,0.75), rgba(243,207,106,0.25) 45%, transparent 68%); will-change: opacity; animation: glow 2.2s ease-in-out infinite; }
+.halo { left: 50%; top: 198px; width: 0; height: 0; }
+.halo i { position: absolute; left: -72px; top: -72px; width: 144px; height: 144px; border-radius: 50%; border: 1.5px solid #ffe08a; opacity: 0; will-change: transform, opacity; animation: ripple 3.6s ease-out infinite; }
+.halo i:nth-child(2) { animation-delay: 1.2s; } .halo i:nth-child(3) { animation-delay: 2.4s; }
+.stand { left: 50%; top: 258px; width: 150px; height: 43px; margin-left: -75px; }
+/* gold dust: a sheet of small dots sliding up behind a funnel-shaped window, fading towards the top */
+.dustcol { left: 50%; top: 0; width: 170px; height: 140px; margin-left: -85px; overflow: hidden; clip-path: polygon(38% 100%, 62% 100%, 100% 0, 0 0);
+  -webkit-mask-image: linear-gradient(to top, #000 15%, transparent 96%); mask-image: linear-gradient(to top, #000 15%, transparent 96%); }
+.dustbits { position: absolute; left: 0; right: 0; top: 0; height: 300px; will-change: transform; animation: dustrise 5s linear infinite;
+  background-image: radial-gradient(circle, #ffe9a8 1.3px, transparent 1.8px), radial-gradient(circle, #e2c27a 1px, transparent 1.5px), radial-gradient(circle, #fff6cc 1.7px, transparent 2.2px), radial-gradient(circle, #e2c27a 0.9px, transparent 1.3px);
+  background-size: 23px 25px, 31px 30px, 47px 50px, 13px 15px; background-position: 3px 4px, 11px 17px, 20px 9px, 7px 2px; }
+/* the visitor asked to print, or it is printing: everything hurries */
+.orb.fast .mist { animation-duration: 1.4s; } .orb.fast .flash { animation-duration: 0.7s; } .orb.fast .dustbits { animation-duration: 1.4s; }
+.orb.fast .glow { animation-duration: 0.7s; } .orb.fast .halo i { animation-duration: 1.2s; }
+/* it is written: the ball keeps a steady light */
+.orb.still .dustbits { animation-duration: 14s; } .orb.still .flash { animation: none; opacity: 0.5; } .orb.still .halo i { animation-duration: 6s; }
+.chant { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 23px; line-height: 1.2; color: var(--gold); min-height: 1.2em; margin: 8px 0 12px; text-align: center; flex: none; }
+.chant.swap { animation: pop 0.5s ease-out; }
+.result { display: flex; gap: 14px; align-items: center; justify-content: center; flex: none; }
+.result figure { text-align: center; }
+.result canvas { width: min(15vh, 8.8vw); height: min(15vh, 8.8vw); background: #f6f1e4; border: 1px solid var(--gold-dim); display: block; image-rendering: pixelated; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+.result figcaption { font-family: var(--display); font-size: 8px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(239,228,204,0.55); margin-top: 6px; }
+
+footer { position: relative; z-index: 1; display: flex; justify-content: space-between; padding: 4px 32px 10px; font-family: var(--sans); font-size: 12px; color: rgba(239,228,204,0.4); }
+
+/* back to the Raspberry Pi desktop: tap once to arm, tap again to leave */
+.exit { position: absolute; right: 14px; top: 6px; padding: 5px 11px; font-size: 10px; letter-spacing: 0.14em; opacity: 0.45; border-color: rgba(200,164,90,0.4); color: var(--gold); }
+.exit.armed { opacity: 1; color: #1a1030; background: #c8a45a; }
+
+@keyframes feed { from { transform: translateY(-40px); opacity: 0; clip-path: inset(0 0 100% 0); } to { transform: none; opacity: 1; clip-path: inset(-10px 0 -10px 0); } }
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes twinkle { 0%, 100% { opacity: 0.3; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes beckon { 0%, 100% { box-shadow: 0 0 0 0 rgba(200,164,90,0.7); } 50% { box-shadow: 0 0 0 12px rgba(200,164,90,0); } }
+@keyframes neon { 0%, 46%, 50%, 100% { opacity: 1; } 48% { opacity: 0.45; } }
+@keyframes nudge { 0%, 86%, 100% { transform: none; } 90% { transform: rotate(-5deg); } 95% { transform: rotate(4deg); } }
+@keyframes ding { 0%, 100% { transform: none; } 20% { transform: rotate(-13deg); } 45% { transform: rotate(11deg); } 70% { transform: rotate(-6deg); } }
+@keyframes ringout { 0% { opacity: 0.9; transform: scale(0.9); } 100% { opacity: 0; transform: scale(1.25); } }
+@keyframes sway { 0%, 100% { transform: rotate(-1.2deg); opacity: 0.85; } 50% { transform: rotate(1.2deg); opacity: 1; } }
+@keyframes glow { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.5; } }
+@keyframes flash { 0%, 100% { opacity: 0.1; transform: scale(0.5); } 45% { opacity: 0.25; transform: scale(0.8); } 52% { opacity: 0.95; transform: scale(1.05); } 60% { opacity: 0.3; transform: scale(0.9); } }
+@keyframes sparkle { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 50% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
+@keyframes ripple { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(1.6); } }
+@keyframes dustrise { from { transform: translateY(0); } to { transform: translateY(-150px); } }
+
+/* While the Oracle writes, the background keeps still: every moving thing on screen costs the model a little speed. */
+body.done #sky .st { animation: none; opacity: 0.4; }

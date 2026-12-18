@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=The Oracle
+Comment=Hand and face reading
+Exec=/home/ginny/oracle-see/start-see.sh
+Path=/home/ginny/oracle-see
+Icon=/home/ginny/oracle-see/icon.png
+Terminal=false
